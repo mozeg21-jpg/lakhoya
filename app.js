@@ -292,7 +292,7 @@ function resize() {
   const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
   const vw = vh * camera.aspect;
   const AR = 1.1;                       // heart width / height
-  const heartH = Math.min(vh * 0.44, (vw * 0.8) / AR);
+  const heartH = Math.min(vh * 0.46, (vw * 0.86) / AR);
   const s = heartH / 1.85;                   // heart height is 1.85 before scaling
   root.scale.setScalar(s);
   root.position.y = vh * 0.22;          // sits in the upper half, words below

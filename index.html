@@ -74,9 +74,9 @@
 
   .stage {
     position: fixed; left: 0; right: 0; bottom: 0;
-    height: 46%;
+    height: 56%;
     display: grid; place-items: center;
-    padding: 0 26px calc(30px + env(safe-area-inset-bottom));
+    padding: 0 24px calc(34px + env(safe-area-inset-bottom));
     pointer-events: none;
   }
   .line {
@@ -86,6 +86,7 @@
     font-weight: 700;
     font-size: clamp(27px, 8.4vw, 46px);
     line-height: 1.72;
+    text-wrap: balance;
     color: #fff3f7;
     text-shadow: 0 0 26px rgba(255, 72, 122, 0.45), 0 0 64px rgba(255, 40, 92, 0.22);
     opacity: 0;
@@ -98,7 +99,7 @@
     opacity: 1; transform: none; filter: none;
     transition: opacity 1s ease, transform 1.15s cubic-bezier(.16,.84,.24,1), filter 1s ease;
   }
-  .line.final { font-size: clamp(29px, 9.2vw, 50px); }
+  .line.final { font-size: clamp(27px, 8.6vw, 48px); }
 
   @media (prefers-reduced-motion: reduce) {
     .line { transition-duration: 0.4s; filter: none; }
