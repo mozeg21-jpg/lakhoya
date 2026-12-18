@@ -39,7 +39,17 @@ function showLine(i) {
   clearTimeout(timer);
   if (i >= LINES.length - 1) {
     finished = true;
+    document.body.classList.add('garden');
     calm();
+    return;
+  }
+  if (i === LINES.length - 2) {
+    // the heart has had its moment: dissolve into the flowers, then the closing line
+    timer = setTimeout(() => {
+      document.body.classList.add('garden');
+      calm();
+      timer = setTimeout(() => showLine(i + 1), 2200);
+    }, HOLD);
     return;
   }
   timer = setTimeout(() => showLine(i + 1), HOLD);
@@ -49,6 +59,7 @@ function advance() {
   if (cur < 0) return;
   if (finished) {
     finished = false;
+    document.body.classList.remove('garden');
     wake();
     showLine(0);
   } else {
