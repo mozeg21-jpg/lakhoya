@@ -248,7 +248,7 @@ function build() {
     opacity: 0.85
   }));
   glow.position.set(0, 0, -0.7);
-  glow.scale.set(4.4, 4.4, 1);
+  glow.scale.set(3.6, 3.6, 1);
   root.add(glow);
 
   // floating motes
@@ -291,10 +291,11 @@ function resize() {
 
   const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
   const vw = vh * camera.aspect;
-  const targetW = Math.min(vw * 0.74, 2.6);
-  const s = targetW / 1.85;
+  const AR = 1.1;                       // heart width / height
+  const h = Math.min(vh * 0.44, (vw * 0.8) / AR);
+  const s = h / 1.85;                   // heart height is 1.85 before scaling
   root.scale.setScalar(s);
-  root.position.y = vh * 0.17;
+  root.position.y = vh * 0.22;          // sits in the upper half, words below
 
   if (uniforms) uniforms.uPx.value = (h * DPR) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
 }
@@ -360,8 +361,8 @@ function frame(now) {
   spin.rotation.x = Math.sin(ms / 3300) * 0.06 * drift + pointerY * 0.07 * drift;
   spin.scale.setScalar(1 + amp * beat);
 
-  glow.scale.setScalar(4.4 * (1 + 0.05 * beat));
-  glow.material.opacity = 0.72 + 0.16 * beat + 0.08 * calmAmount;
+  glow.scale.setScalar(3.6 * (1 + 0.05 * beat));
+  glow.material.opacity = 0.55 + 0.14 * beat + 0.1 * calmAmount;
 
   const mp = motes.geometry.getAttribute('position');
   const arr = mp.array;
