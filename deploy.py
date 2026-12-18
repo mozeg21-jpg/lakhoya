@@ -6,7 +6,7 @@ AUTH = {"Authorization": "Bearer " + TOKEN}
 
 FILES = ['index.html', 'app.js', 'fonts.css', 'three.module.min.js',
          'fonts/amiri-400-arabic.woff2', 'fonts/amiri-400-latin.woff2',
-         'fonts/amiri-700-arabic.woff2', 'fonts/amiri-700-latin.woff2', 'og.png', 'garden-bg.jpg', 'garden-mid.jpg', 'garden-front.png']
+         'fonts/amiri-700-arabic.woff2', 'fonts/amiri-700-latin.woff2', 'og.png', 'garden-bg.jpg', 'garden-mid.jpg', 'garden-front.png', 'garden-bloom.png']
 
 
 def upload(rel):

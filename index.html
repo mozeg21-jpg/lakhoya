@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
-<title>لأخويا ❤️</title>
+<title>لأخويا محمد ❤️</title>
 <meta name="theme-color" content="#0a0308">
-<meta property="og:title" content="لأخويا ❤️">
-<meta property="og:description" content="ربنا يخليك ليا يخويا">
+<meta property="og:title" content="لأخويا محمد ❤️">
+<meta property="og:description" content="ربنا يخليك ليا يخويا — من أخوك">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://lakhoya.vercel.app/">
 <meta property="og:image" content="https://lakhoya.vercel.app/og.png">
@@ -62,14 +62,15 @@
     will-change: transform;
   }
   .g-bg { background-image: url(garden-bg.jpg); animation: driftA 64s ease-in-out infinite alternate; }
-  .g-mid { background-image: url(garden-mid.jpg); opacity: .62; animation: driftB 46s ease-in-out infinite alternate; }
-  .g-front { background-image: url(garden-front.png); opacity: .92; animation: driftC 38s ease-in-out infinite alternate; }
+  .g-mid { background-image: url(garden-mid.jpg); opacity: .38; animation: driftB 46s ease-in-out infinite alternate; }
+  .g-front { background-image: url(garden-bloom.png); opacity: 1; animation: driftC 38s ease-in-out infinite alternate; }
   .g-veil {
     position: absolute; inset: 0;
     background:
-      radial-gradient(70% 45% at 50% 30%, rgba(10,3,8,0) 0%, rgba(10,3,8,.45) 70%, rgba(8,2,6,.85) 100%),
-      linear-gradient(to bottom, rgba(10,3,8,.18), rgba(10,3,8,.45) 52%, rgba(8,2,6,.9));
+      radial-gradient(75% 50% at 50% 28%, rgba(10,3,8,0) 0%, rgba(10,3,8,.28) 72%, rgba(8,2,6,.7) 100%),
+      linear-gradient(to bottom, rgba(10,3,8,.05), rgba(10,3,8,.35) 50%, rgba(8,2,6,.88));
   }
+  body.garden .stage { bottom: 24%; height: 50%; }
   @keyframes driftA { from { transform: scale(1.05) translate3d(0,0,0); } to { transform: scale(1.16) translate3d(-2.5%,-2%,0); } }
   @keyframes driftB { from { transform: scale(1.10) translate3d(2%,1%,0); } to { transform: scale(1.24) translate3d(-3%,-3.5%,0); } }
   @keyframes driftC { from { transform: scale(1.02) translate3d(0,1.5%,0); } to { transform: scale(1.12) translate3d(3%,-2%,0); } }
@@ -109,6 +110,7 @@
     padding: 0 24px calc(34px + env(safe-area-inset-bottom));
     pointer-events: none;
     z-index: 2;
+    transition: bottom 1.8s ease, height 1.8s ease;
   }
   .line {
     grid-area: 1 / 1;
@@ -132,6 +134,19 @@
   }
   .line.final { font-size: clamp(27px, 8.6vw, 48px); }
 
+  #sign {
+    position: fixed; left: 0; right: 0; top: 53.5%;
+    margin: 0; text-align: center;
+    font-family: 'Amiri', serif; font-weight: 700;
+    font-size: clamp(16px, 4.4vw, 24px);
+    letter-spacing: .08em;
+    color: #ffd2de;
+    text-shadow: 0 0 22px rgba(255, 90, 130, .55);
+    opacity: 0; transition: opacity 2.2s ease;
+    z-index: 3; pointer-events: none;
+  }
+  body.signed #sign { opacity: .92; }
+
   @media (prefers-reduced-motion: reduce) {
     .line { transition-duration: 0.4s; filter: none; }
   }
@@ -144,10 +159,11 @@
   <div id="garden" aria-hidden="true">
     <div class="g g-bg"></div>
     <div class="g g-mid"></div>
-    <div class="g g-front"></div>
     <div class="g-veil"></div>
+    <div class="g g-front"></div>
   </div>
   <div class="stage" id="stage"></div>
+  <p id="sign">محمد</p>
   <noscript>
     <div style="position:fixed;inset:0;display:grid;place-items:center;padding:32px;text-align:center;font-size:26px;line-height:1.9">
       <div>

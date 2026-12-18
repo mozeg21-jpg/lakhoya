@@ -41,6 +41,7 @@ function showLine(i) {
     finished = true;
     document.body.classList.add('garden');
     calm();
+    setTimeout(() => document.body.classList.add('signed'), 2600);
     return;
   }
   if (i === LINES.length - 2) {
@@ -60,6 +61,7 @@ function advance() {
   if (finished) {
     finished = false;
     document.body.classList.remove('garden');
+    document.body.classList.remove('signed');
     wake();
     showLine(0);
   } else {
