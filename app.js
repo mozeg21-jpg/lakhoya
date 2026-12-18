@@ -14,9 +14,9 @@ const LINES = [
   'بحبك يا أجمل أخ في الدنيا ❤️'
 ];
 
-const HOLD = 2800;          // ms each line stays before the next
+const HOLD = 4000;          // ms each line stays before the next
 const INTRO = 2400;         // ms of heart alone before the first line
-const CONVERGE = 1700;      // ms a single point takes to arrive
+const CONVERGE = 2400;      // ms a single point takes to arrive
 
 /* ---------------------------- text ---------------------------- */
 
@@ -41,7 +41,7 @@ function showLine(i) {
     finished = true;
     document.body.classList.add('garden');
     calm();
-    setTimeout(() => document.body.classList.add('signed'), 2600);
+    setTimeout(() => document.body.classList.add('signed'), 3200);
     return;
   }
   if (i === LINES.length - 2) {
@@ -49,7 +49,7 @@ function showLine(i) {
     timer = setTimeout(() => {
       document.body.classList.add('garden');
       calm();
-      timer = setTimeout(() => showLine(i + 1), 2200);
+      timer = setTimeout(() => showLine(i + 1), 3000);
     }, HOLD);
     return;
   }
@@ -363,7 +363,7 @@ function frame(now) {
     heartPos.needsUpdate = true;
     if (allIn) {
       arrived = true;
-      setTimeout(() => showLine(0), 400);
+      setTimeout(() => showLine(0), 1100);
     }
   }
 
