@@ -47,14 +47,49 @@
     display: block; touch-action: none;
     transition: opacity 2.4s ease;
   }
-  body.garden #scene { opacity: 0; }
+  body.scene-out #scene { opacity: 0; transition: opacity 1.2s ease; }
 
   #garden {
     position: fixed; inset: 0; z-index: 1;
     opacity: 0; transition: opacity 2.6s ease;
     pointer-events: none;
   }
+  body.world #garden { opacity: .74; }
   body.garden #garden { opacity: 1; }
+
+  .g-shade {
+    position: absolute; inset: 0;
+    background: rgba(7, 2, 7, .55);
+    transition: opacity 2.6s ease;
+  }
+  body.garden .g-shade { opacity: 0; }
+
+  .spark {
+    position: fixed; left: 50%; top: 28%;
+    width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px;
+    border-radius: 50%;
+    background: #ffe6ee;
+    box-shadow: 0 0 26px 10px rgba(255, 96, 138, .55), 0 0 70px 26px rgba(255, 50, 100, .28);
+    opacity: 0; transition: opacity 1.8s ease;
+  }
+  body.spark-on .spark { opacity: .95; }
+
+  #opening {
+    position: fixed; inset: 0; z-index: 5;
+    display: grid; place-items: center;
+    background: #000;
+    opacity: 1; transition: opacity 1.4s ease;
+    pointer-events: none;
+  }
+  #opening span {
+    font-family: 'Amiri', serif; font-weight: 700;
+    font-size: clamp(34px, 11vw, 64px);
+    color: #fff4f7;
+    text-shadow: 0 0 26px rgba(255, 110, 150, .45);
+    opacity: 0; transition: opacity 1.6s ease;
+  }
+  body.opening #opening span { opacity: 1; }
+  body.world #opening { opacity: 0; }
   .g {
     position: absolute; inset: -10%;
     background-size: cover; background-position: center;
@@ -62,8 +97,8 @@
     will-change: transform;
   }
   .g-bg { background-image: url(garden-bg.jpg); animation: driftA 64s ease-in-out infinite alternate; }
-  .g-mid { background-image: url(garden-mid.jpg); opacity: .38; animation: driftB 46s ease-in-out infinite alternate; }
-  .g-front { background-image: url(garden-bloom.png); opacity: 1; animation: driftC 38s ease-in-out infinite alternate; }
+  .g-mid { background-image: url(garden-mid.jpg); opacity: 0; animation: driftB 46s ease-in-out infinite alternate; }
+  .g-front { background-image: url(garden-bloom.png); opacity: 0; animation: driftC 38s ease-in-out infinite alternate; }
   .g-veil {
     position: absolute; inset: 0;
     background:
@@ -71,6 +106,8 @@
       linear-gradient(to bottom, rgba(10,3,8,.05), rgba(10,3,8,.35) 50%, rgba(8,2,6,.88));
   }
   body.garden .stage { bottom: 24%; height: 50%; }
+  body.garden .g-mid { opacity: .38; }
+  body.garden .g-front { opacity: 1; }
   @keyframes driftA { from { transform: scale(1.05) translate3d(0,0,0); } to { transform: scale(1.16) translate3d(-2.5%,-2%,0); } }
   @keyframes driftB { from { transform: scale(1.10) translate3d(2%,1%,0); } to { transform: scale(1.24) translate3d(-3%,-3.5%,0); } }
   @keyframes driftC { from { transform: scale(1.02) translate3d(0,1.5%,0); } to { transform: scale(1.12) translate3d(3%,-2%,0); } }
@@ -152,8 +189,9 @@
   }
 </style>
 </head>
-<body>
+<body class="opening">
   <div id="bg"></div>
+  <div id="opening"><span>محمد</span></div>
   <canvas id="scene" aria-hidden="true"></canvas>
   <div id="fallback" aria-hidden="true"><i></i></div>
   <div id="garden" aria-hidden="true">
@@ -161,6 +199,8 @@
     <div class="g g-mid"></div>
     <div class="g-veil"></div>
     <div class="g g-front"></div>
+    <div class="g-shade"></div>
+    <div class="spark"></div>
   </div>
   <div class="stage" id="stage"></div>
   <p id="sign">محمد</p>

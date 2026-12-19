@@ -1,7 +1,10 @@
 import * as THREE from './three.module.min.js';
 
 /* ------------------------------------------------------------------
-   لأخويا — heart of light, then his words, one line at a time.
+   لأخويا محمد — heart of light, his words, then the roses.
+   Timeline: black + «محمد» → backdrop breathes in → heart gathers,
+   beats, holds through the lines → heart collapses to a point of
+   light → roses → closing line → محمد.
    ------------------------------------------------------------------ */
 
 const LINES = [
@@ -14,9 +17,11 @@ const LINES = [
   'بحبك يا أجمل أخ في الدنيا ❤️'
 ];
 
-const HOLD = 4000;          // ms each line stays before the next
-const INTRO = 2400;         // ms of heart alone before the first line
-const CONVERGE = 2400;      // ms a single point takes to arrive
+const BEAT = 1150;        // ms of one heartbeat
+const HOLD = BEAT * 4;    // a line lands on a beat and leaves on the fourth
+const OPEN = 2600;        // black screen with «محمد» before the heart starts
+const FIRST_LINE = BEAT * 3;   // first line lands on a beat after the heart starts
+const CONVERGE = 2400;    // ms a single point takes to arrive
 
 /* ---------------------------- text ---------------------------- */
 
@@ -37,38 +42,64 @@ function showLine(i) {
   cur = i;
   els.forEach((el, j) => el.classList.toggle('on', j === i));
   clearTimeout(timer);
+
   if (i >= LINES.length - 1) {
     finished = true;
     document.body.classList.add('garden');
     calm();
-    setTimeout(() => document.body.classList.add('signed'), 3200);
+    setTimeout(() => document.body.classList.add('spark-on'), 1500);
+    setTimeout(() => document.body.classList.add('scene-out'), 1900);
+    setTimeout(() => document.body.classList.add('signed'), 3400);
     return;
   }
   if (i === LINES.length - 2) {
-    // the heart has had its moment: dissolve into the flowers, then the closing line
+    // the heart has had its moment: dissolve into the flowers, then the close
     timer = setTimeout(() => {
       document.body.classList.add('garden');
       calm();
-      timer = setTimeout(() => showLine(i + 1), 3000);
+      setTimeout(() => document.body.classList.add('spark-on'), 1500);
+      setTimeout(() => document.body.classList.add('scene-out'), 1900);
+      timer = setTimeout(() => showLine(i + 1), 3200);
     }, HOLD);
     return;
   }
   timer = setTimeout(() => showLine(i + 1), HOLD);
 }
 
+/* press and hold: the heart beats faster. a short tap moves the words on. */
+let pressTimer = null;
+let held = false;
+
+function onDown() {
+  held = false;
+  pressTimer = setTimeout(() => {
+    held = true;
+    boostTarget = 2.3;
+  }, 250);
+}
+function onUp() {
+  clearTimeout(pressTimer);
+  if (held) {
+    held = false;
+    boostTarget = 1;
+  } else if (cur >= 0) {
+    advance();
+  }
+}
 function advance() {
-  if (cur < 0) return;
   if (finished) {
     finished = false;
-    document.body.classList.remove('garden');
-    document.body.classList.remove('signed');
+    document.body.classList.remove('garden', 'scene-out', 'spark-on', 'signed');
+    shrink = 0;
     wake();
     showLine(0);
   } else {
     showLine(cur + 1);
   }
 }
-window.addEventListener('pointerdown', advance, { passive: true });
+window.addEventListener('pointerdown', onDown, { passive: true });
+window.addEventListener('pointerup', onUp, { passive: true });
+window.addEventListener('pointercancel', onUp, { passive: true });
 
 /* -------------------------- 3D heart -------------------------- */
 
@@ -78,8 +109,12 @@ const COUNT = SMALL ? 6200 : 8800;
 const DPR = Math.min(window.devicePixelRatio || 1, 2);
 
 let renderer, scene, camera, root, spin, points, glow, motes, uniforms;
-let calmAmount = 0;        // 0 = lively, 1 = settled
+let calmAmount = 0;
 let calmTarget = 0;
+let shrink = 0;            // 0 = full heart, 1 = collapsed to a point
+let boostTarget = 1;
+let boost = 1;
+let beatPhase = 0;
 
 function curve(t) {
   return [
@@ -89,7 +124,6 @@ function curve(t) {
 }
 
 function heartPoints(n) {
-  // bounds of the 2D heart curve, so the cloud can be centred and scaled
   let minX = 1e9, maxX = -1e9, minY = 1e9, maxY = -1e9;
   for (let i = 0; i < 720; i++) {
     const [x, y] = curve((i / 720) * Math.PI * 2);
@@ -98,7 +132,7 @@ function heartPoints(n) {
   }
   const cx = (minX + maxX) / 2;
   const cy = (minY + maxY) / 2;
-  const S = 1.85 / (maxY - minY);        // heart height in world units
+  const S = 1.85 / (maxY - minY);
 
   const pos = new Float32Array(n * 3);
   const col = new Float32Array(n * 3);
@@ -114,7 +148,6 @@ function heartPoints(n) {
 
   for (let i = 0; i < n; i++) {
     const t = Math.random() * Math.PI * 2;
-    // sqrt-ish fill: dense near the rim, softer in the middle
     const s = Math.pow(Math.random(), 0.42);
     const [hx, hy] = curve(t);
 
@@ -142,7 +175,6 @@ function heartPoints(n) {
     size[i] = isSpark ? 0.019 + Math.random() * 0.01 : 0.010 + Math.random() * 0.011;
     phase[i] = Math.random() * Math.PI * 2;
 
-    // where each point waits before it flies in
     const r = 2.4 + Math.random() * 3.4;
     const a = Math.random() * Math.PI * 2;
     const b = Math.acos(2 * Math.random() - 1);
@@ -150,7 +182,7 @@ function heartPoints(n) {
     start[i * 3 + 1] = r * Math.sin(b) * Math.sin(a) * 0.7;
     start[i * 3 + 2] = r * Math.cos(b) * 0.6;
   }
-  return { pos, col, size, phase, start, S };
+  return { pos, col, size, phase, start };
 }
 
 function glowTexture() {
@@ -181,6 +213,8 @@ function moteTexture() {
   return new THREE.CanvasTexture(c);
 }
 
+let heartStart, heartPos, heartTarget;
+
 function build() {
   renderer = new THREE.WebGLRenderer({
     canvas, antialias: false, alpha: true, powerPreference: 'high-performance'
@@ -192,8 +226,8 @@ function build() {
   camera = new THREE.PerspectiveCamera(45, 1, 0.1, 60);
   camera.position.set(0, 0, 4.2);
 
-  root = new THREE.Group();      // fit: position + scale
-  spin = new THREE.Group();      // beat + rotation
+  root = new THREE.Group();
+  spin = new THREE.Group();
   root.add(spin);
   scene.add(root);
 
@@ -224,7 +258,6 @@ function build() {
       uniform float uTime;
       uniform float uBeat;
       varying vec3 vColor;
-      varying float vFade;
       void main() {
         vColor = aColor;
         vec3 p = position;
@@ -233,18 +266,16 @@ function build() {
         vec4 mv = modelViewMatrix * vec4(p, 1.0);
         gl_Position = projectionMatrix * mv;
         gl_PointSize = aSize * uPx * (1.0 + uBeat * 0.16) / max(0.001, -mv.z);
-        vFade = 1.0;
       }
     `,
     fragmentShader: `
       varying vec3 vColor;
-      varying float vFade;
       void main() {
         vec2 d = gl_PointCoord - 0.5;
         float r = length(d);
         if (r > 0.5) discard;
         float a = pow(1.0 - r * 2.0, 2.2);
-        gl_FragColor = vec4(vColor, a * vFade);
+        gl_FragColor = vec4(vColor, a);
       }
     `
   });
@@ -264,7 +295,6 @@ function build() {
   glow.scale.set(3.6, 3.6, 1);
   root.add(glow);
 
-  // floating motes
   const M = 220;
   const mp = new Float32Array(M * 3);
   for (let i = 0; i < M; i++) {
@@ -293,8 +323,6 @@ function build() {
   resize();
 }
 
-let heartStart, heartPos, heartTarget;
-
 function resize() {
   const w = window.innerWidth;
   const h = window.innerHeight;
@@ -304,26 +332,21 @@ function resize() {
 
   const vh = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * camera.position.z;
   const vw = vh * camera.aspect;
-  const AR = 1.1;                       // heart width / height
+  const AR = 1.1;
   const heartH = Math.min(vh * 0.46, (vw * 0.86) / AR);
-  const s = heartH / 1.85;                   // heart height is 1.85 before scaling
+  const s = heartH / 1.85;
   root.scale.setScalar(s);
-  root.position.y = vh * 0.22;          // sits in the upper half, words below
+  root.position.y = vh * 0.22;
 
   if (uniforms) uniforms.uPx.value = (h * DPR) / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+  baseScale = s;
 }
+let baseScale = 1;
+
 window.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 250));
 
 /* --------------------------- motion --------------------------- */
-
-function beatAt(ms) {
-  const T = 1150;
-  const p = (ms % T) / T;
-  const b1 = Math.exp(-Math.pow((p - 0.06) / 0.055, 2));
-  const b2 = 0.62 * Math.exp(-Math.pow((p - 0.26) / 0.075, 2));
-  return b1 + b2;
-}
 
 const easeOut = (x) => 1 - Math.pow(1 - x, 3);
 
@@ -339,16 +362,19 @@ window.addEventListener('pointermove', (e) => {
 function calm() { calmTarget = 1; }
 function wake() { calmTarget = 0; }
 
-function frame(now) {
+function frame(now, dt) {
   if (!t0) t0 = now;
   const ms = now - t0;
-  const beat = beatAt(ms);
-  const amp = 0.058 * (1 - 0.55 * calmAmount);
+
+  boost += (boostTarget - boost) * 0.10;
+  beatPhase += (dt / BEAT) * boost;
+  const p = beatPhase % 1;
+  const beat = Math.exp(-Math.pow((p - 0.06) / 0.055, 2))
+             + 0.62 * Math.exp(-Math.pow((p - 0.26) / 0.075, 2));
 
   uniforms.uTime.value = ms / 1000;
   uniforms.uBeat.value = beat;
 
-  // points fly in
   if (!arrived) {
     const arr = heartPos.array;
     let allIn = true;
@@ -363,19 +389,23 @@ function frame(now) {
     heartPos.needsUpdate = true;
     if (allIn) {
       arrived = true;
-      setTimeout(() => showLine(0), 1100);
+      setTimeout(() => showLine(0), Math.max(0, FIRST_LINE - (performance.now() - t0)));
     }
   }
 
   calmAmount += (calmTarget - calmAmount) * 0.02;
+  shrink += ((calmTarget ? 1 : 0) - shrink) * 0.035;
 
-  const drift = 1 - 0.7 * calmAmount;
+  const amp = 0.058 * (1 - 0.45 * calmAmount) * (1 + 0.25 * (boost - 1));
+  const collapse = 1 - 0.965 * shrink;          // the heart gathers into a point
+  const drift = (1 - 0.7 * calmAmount) * (1 - shrink);
+
   spin.rotation.y = Math.sin(ms / 2600) * 0.16 * drift + pointerX * 0.12 * drift;
   spin.rotation.x = Math.sin(ms / 3300) * 0.06 * drift + pointerY * 0.07 * drift;
-  spin.scale.setScalar(1 + amp * beat);
+  spin.scale.setScalar((1 + amp * beat) * collapse);
 
-  glow.scale.setScalar(3.6 * (1 + 0.05 * beat));
-  glow.material.opacity = 0.55 + 0.14 * beat + 0.1 * calmAmount;
+  glow.scale.setScalar(3.6 * (1 + 0.05 * beat) * (1 - 0.55 * shrink));
+  glow.material.opacity = 0.68 + 0.16 * beat + 0.1 * calmAmount + 0.3 * shrink;
 
   const mp = motes.geometry.getAttribute('position');
   const arr = mp.array;
@@ -386,12 +416,16 @@ function frame(now) {
   }
   mp.needsUpdate = true;
   motes.rotation.z = Math.sin(ms / 9000) * 0.05;
+  motes.material.opacity = 0.5 * (1 - shrink);
 
   renderer.render(scene, camera);
 }
 
+let last = 0;
 function loop(now) {
-  frame(now);
+  const dt = last ? Math.min(60, now - last) : 16;
+  last = now;
+  frame(now, dt);
   requestAnimationFrame(loop);
 }
 
@@ -402,12 +436,17 @@ function start() {
     build();
     document.body.classList.add('ready');
     requestAnimationFrame(loop);
-    if (INTRO > 0) {
-      // the first line starts once the heart has formed
-    }
+
+    // black screen with «محمد» first, then the world breathes in
+    setTimeout(() => {
+      document.body.classList.remove('opening');
+      document.body.classList.add('world');
+    }, OPEN - 500);
+    setTimeout(() => { t0 = 0; }, OPEN);
   } catch (err) {
     document.body.classList.add('nogl');
-    document.body.classList.add('ready');
+    document.body.classList.remove('opening');
+    document.body.classList.add('ready', 'world');
     setTimeout(() => showLine(0), 900);
   }
 }
@@ -422,5 +461,5 @@ if (document.fonts && document.fonts.ready) {
 }
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) t0 = 0;
+  if (document.hidden) { t0 = 0; last = 0; }
 });
